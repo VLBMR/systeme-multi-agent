@@ -1,192 +1,116 @@
 # Système multi-agent
 
-Un système d'agents Claude, écrit en Python, que tu pilotes depuis une conversation de l'application Claude.
-Tu écris ta demande normalement ; Claude la transmet au système, qui la fait traiter par le bon agent spécialisé,
-la fait vérifier, puis range le résultat validé dans une base de connaissances réutilisable.
+Un système d'agents Claude qui fonctionne avec **ton abonnement Claude**, sans clé API ni facturation à part.
+Il tourne dans **Claude Code**, l'outil de Claude qui sait lire et écrire des fichiers. Claude Code est inclus dans
+l'application Claude (onglet **Code**) et dans les offres Pro et Max.
+
+Tu écris ta demande. Le système la fait traiter par le bon agent spécialisé, la fait vérifier jusqu'à 5 fois, puis range
+le résultat validé dans une base de connaissances que tous les agents peuvent réutiliser.
 
 ## Comment ça marche
 
 ```
- Ta demande (app Claude)
-        │
-        ▼
- ┌─────────────┐   cherche dans    ┌──────────────────────────┐
- │   Cerveau   │ ────────────────▶ │  Base de connaissances   │◀──────────────┐
- │ (analyse)   │                   │  sources · recherches ·  │               │
- └─────┬───────┘                   │  productions validées    │               │
-       │ si besoin                 └──────────────────────────┘               │
-       ├──────────▶ Agent de recherche web ── enregistre ──▶ (base)           │
-       ▼                                                                       │
- ┌─────────────┐  choisit, ou crée s'il n'existe pas                           │
- │   Routeur   │ ─────────────────────────────▶ agents/*.json                  │
- └─────┬───────┘                                                               │
-       ▼                                                                       │
- ┌──────────────────────┐   résultat   ┌──────────────┐                       │
- │ Agent spécialisé     │ ───────────▶ │ Vérificateur │── validé ──▶ Archiviste┘
- │ (codage, rédaction…) │ ◀─────────── │              │
- └──────────────────────┘  corrections └──────────────┘
-                           (5 essais maximum)
+ Ta demande
+     │
+     ▼
+ ┌──────────────────────┐  consulte   ┌────────────────────────────┐
+ │ Cerveau              │ ──────────▶ │ Base de connaissances      │◀─────────────┐
+ │ (la session Claude,  │             │ connaissances/             │              │
+ │  guidée par          │             │ sources · recherches ·     │              │
+ │  CLAUDE.md)          │             │ productions                │              │
+ └──┬───────────────────┘             └────────────────────────────┘              │
+    │ si besoin ──▶ recherche-web ── enregistre ──▶ connaissances/recherches/      │
+    ▼                                                                              │
+ routeur ── choisit l'agent, ou le CRÉE dans .claude/agents/ s'il n'existe pas     │
+    │                                                                              │
+    ▼                                                                              │
+ agent spécialisé ──▶ livrables/<demande>/ ──▶ vérificateur ── validé ──▶ archiviste
+ (codage, redaction…) ◀── corrections (5 essais au maximum) ──┘
 ```
 
-| Agent | Rôle |
-|---|---|
-| **Cerveau** | Comprend ta demande et la transforme en tâche précise, avec des critères de réussite. Décide si une recherche web est utile. |
-| **Routeur** | Subordonné au cerveau. Choisit l'agent spécialisé adapté. S'il n'en existe aucun pour ce domaine, il en **crée un** (fichier JSON dans `agents/`), réutilisé ensuite. |
-| **Agents spécialisés** | Groupe de production. Au départ : `codage` et `redaction`. Ils ont accès à la base de connaissances et peuvent demander une recherche web. |
-| **Vérificateur** | Contrôle chaque résultat. S'il le rejette, il renvoie des corrections précises à l'agent spécialisé. **5 essais maximum.** |
-| **Recherche web** | Cherche et lit des pages web (outils web d'Anthropic) quand une information récente ou externe manque. Ses synthèses sont enregistrées dans la base. |
-| **Archiviste** | Une fois le résultat validé, lui donne un titre, un résumé et des mots-clés, puis l'enregistre dans la base. |
+| Agent | Fichier | Rôle |
+|---|---|---|
+| **Cerveau** | `CLAUDE.md` | La session principale. Comprend ta demande, la reformule en tâche précise avec des critères de réussite, puis enchaîne les autres agents. |
+| **Routeur** | `.claude/agents/routeur.md` | Subordonné au cerveau. Choisit l'agent spécialisé. S'il n'en existe aucun pour ce domaine, il **en crée un nouveau**, qui sera réutilisé ensuite. |
+| **Codage** | `.claude/agents/codage.md` | Agent de production pour le code. Il le teste quand c'est possible. |
+| **Rédaction** | `.claude/agents/redaction.md` | Agent de production pour les textes. |
+| **Vérificateur** | `.claude/agents/verificateur.md` | Valide ou rejette chaque livrable avec des corrections précises. **5 essais maximum.** |
+| **Recherche web** | `.claude/agents/recherche-web.md` | Cherche sur Internet si nécessaire et enregistre une synthèse avec ses sources. |
+| **Archiviste** | `.claude/agents/archiviste.md` | Range chaque résultat validé dans la base, avec une fiche, et met à jour l'index. |
 
-La **base de connaissances** (`donnees/connaissances.sqlite3`) contient :
-- tes **sources** : documents que tu fournis (fichiers, dossiers, ou texte collé depuis l'app Claude) ;
-- les **recherches** web faites par les agents ;
-- les **productions** validées (code, textes…).
+**Base de connaissances** (`connaissances/`) : de simples fichiers Markdown que tous les agents peuvent consulter.
+- `sources/` : **tes** documents (consignes, infos sur ton activité, modèles, code à réutiliser…) ;
+- `recherches/` : les recherches web des agents ;
+- `productions/` : les résultats validés ;
+- `INDEX.md` : la liste de tout ce qu'elle contient.
 
-Tous les agents peuvent y chercher et y lire des documents. Chaque demande est aussi journalisée dans `donnees/historique/`.
-
-Tous les agents utilisent **Claude Opus 5.5** (`claude-opus-5-5`), modifiable dans `.env`.
+Chaque demande laisse aussi son résultat dans `livrables/` et un journal dans `historique/`.
 
 ## Installation
 
-Il te faut **Python 3.10 ou plus récent** et une **clé API Claude** (à créer sur https://console.anthropic.com/settings/keys).
-L'API est facturée à l'usage, séparément de ton abonnement à l'app Claude.
+1. Récupère le dossier : télécharge l'archive et décompresse-la (par exemple dans `Documents\systeme-multi-agent`),
+   ou clone le dépôt GitHub une fois qu'il est créé.
+2. Il te faut un abonnement Claude **Pro ou Max**, qui inclut Claude Code.
 
-```bash
-git clone https://github.com/VLBMR/systeme-multi-agent.git
-cd systeme-multi-agent
-python -m venv .venv
-# Windows :
-.venv\Scripts\activate
-# macOS / Linux :
-source .venv/bin/activate
+## Utilisation
 
-pip install -e .
-```
+### Dans l'application Claude sur ton ordinateur (recommandé)
 
-Copie ensuite `.env.example` en `.env` et mets ta clé API dedans :
+1. Ouvre l'application Claude sur ton PC et va dans l'onglet **Code**.
+2. Choisis le dossier `systeme-multi-agent` comme dossier de travail.
+3. Écris ta demande, par exemple :
 
-```
-ANTHROPIC_API_KEY=sk-ant-...
-```
-
-Test rapide, sans l'app Claude :
-
-```bash
-sma demande "Écris un script Python qui renomme les photos d'un dossier selon leur date"
-```
-
-## Brancher le système dans l'application Claude
-
-Le système est un **serveur MCP** : l'app Claude le voit comme un connecteur avec des outils.
-
-### Option A : Claude Desktop sur ton ordinateur (le plus simple)
-
-1. Dans Claude Desktop : **Paramètres → Développeur → Modifier la configuration**. Cela ouvre `claude_desktop_config.json`
-   (sous Windows : `%APPDATA%\Claude\claude_desktop_config.json`).
-2. Ajoute le serveur (adapte le chemin à l'endroit où tu as cloné le dépôt) :
-
-   ```json
-   {
-     "mcpServers": {
-       "systeme-multi-agent": {
-         "command": "C:\\chemin\\vers\\systeme-multi-agent\\.venv\\Scripts\\sma-mcp.exe",
-         "env": { "ANTHROPIC_API_KEY": "sk-ant-..." }
-       }
-     }
-   }
+   ```
+   /demande Rédige un courriel de relance pour un client qui n'a pas payé sa facture de mars
    ```
 
-   Sous macOS / Linux, `command` vaut `/chemin/vers/systeme-multi-agent/.venv/bin/sma-mcp`.
-3. Redémarre Claude Desktop. Le connecteur « systeme-multi-agent » apparaît dans le menu des outils de la conversation.
+   Tu peux aussi écrire ta demande sans `/demande` : le fichier `CLAUDE.md` indique au cerveau qu'il doit appliquer le flux
+   à toute demande de production.
 
-### Option B : connecteur personnalisé par URL (app web et mobile)
+Claude te demandera parfois l'autorisation de lancer une commande, par exemple pour tester du code. Les lectures, les recherches web
+et l'écriture dans `livrables/`, `connaissances/` et `historique/` sont déjà autorisées dans `.claude/settings.json`.
 
-L'app Claude sur le web ou le téléphone ne peut joindre qu'un serveur accessible sur Internet en HTTPS.
+### Dans un terminal
 
-1. Lance le serveur en mode HTTP :
-   ```bash
-   sma-mcp --http --port 8000
-   ```
-2. Rends-le accessible en HTTPS, par exemple avec un tunnel (Cloudflare Tunnel, ngrok…) ou en l'hébergeant sur un serveur.
-3. **Protège l'URL** : mets une valeur longue et aléatoire dans `SMA_SECRET_URL` du fichier `.env`. L'adresse devient
-   `https://ton-domaine/<secret>/mcp`. Sans ça, n'importe qui connaissant l'URL pourrait utiliser ta clé API.
-4. Dans l'app Claude : **Paramètres → Connecteurs → Ajouter un connecteur personnalisé**, et colle l'URL.
+Si tu préfères le terminal : installe Claude Code (voir https://code.claude.com), ouvre un terminal dans le dossier, lance `claude`,
+connecte-toi avec ton compte Claude (pas de clé API), puis écris ta demande.
 
-## Utilisation dans une conversation
+### Depuis le web ou ton téléphone
 
-Écris simplement ta demande en précisant que tu veux passer par ton système, par exemple :
+Une fois le dossier sur GitHub, tu peux aussi ouvrir le dépôt dans Claude Code sur le web (claude.ai/code) ou dans l'application
+mobile, et y faire tes demandes de la même façon.
 
-> Avec mon système multi-agent : rédige un courriel de relance pour un client qui n'a pas payé sa facture de mars.
+> **À savoir** : une conversation « classique » de l'app Claude (onglet Chat) ne peut pas faire tourner ce système, parce qu'elle
+> ne lance pas de sous-agents et n'écrit pas dans tes dossiers. Il faut passer par l'onglet **Code** de la même application.
 
-> Utilise mon système pour écrire un script Python qui sauvegarde chaque soir le dossier Documents sur un disque externe.
+## Ajouter tes documents à la base
 
-Outils disponibles pour Claude :
+- Dépose tes fichiers dans `connaissances/sources/` (Markdown de préférence ; PDF, .txt et code fonctionnent aussi), puis ajoute une ligne
+  dans `connaissances/INDEX.md`. Le modèle d'en-tête est dans `connaissances/README.md`.
+- Ou demande simplement au système : « Ajoute ce document à ma base : … ».
 
-| Outil | Usage |
-|---|---|
-| `traiter_demande` | Traite une demande et renvoie le résultat validé (peut prendre quelques minutes). |
-| `lancer_demande` / `suivre_demande` | Même chose en arrière-plan, pour les longues tâches. |
-| `ajouter_source` | Ajoute un texte de référence dans la base (« Ajoute ce document à ma base : … »). |
-| `chercher_connaissances`, `lire_document`, `lister_documents` | Consulter la base de connaissances. |
-| `lister_agents` | Voir les agents spécialisés, y compris ceux créés par le routeur. |
+## Agents créés par le routeur
 
-### Ajouter tes propres documents
+Quand le routeur crée un agent, par exemple `.claude/agents/traduction.md`, il est utilisé tout de suite pour ta demande.
+Claude Code ne le charge comme sous-agent à part entière qu'à la session suivante. D'ici là, le cerveau lui fait suivre ses
+instructions via un agent généraliste. Relis de temps en temps ces nouveaux agents (ils portent la mention « Créé par le routeur »)
+pour ajuster leurs instructions. Tu peux aussi en écrire toi-même sur le même modèle.
 
-- Depuis l'app Claude : colle le texte et demande de l'ajouter à ta base (outil `ajouter_source`).
-- En ligne de commande : `sma importer chemin/vers/un/dossier` (fichiers .txt, .md, .py, .json, .csv, .html… ;
-  pour les PDF, installe d'abord `pip install pypdf`). Les fichiers déjà importés sont ignorés.
+## Limites d'utilisation
 
-## Ajouter ou modifier un agent spécialisé
+Le système utilise ton quota d'abonnement. Une demande mobilise plusieurs agents (routeur, production, vérification, archivage,
+parfois recherche web et corrections) : elle consomme donc nettement plus qu'une question simple. Avec l'offre Pro, tu risques
+d'atteindre la limite plus vite ; l'offre Max donne plus de marge. Pour économiser, tu peux réduire le nombre d'essais dans `CLAUDE.md`
+(étape 4).
 
-Chaque agent est un fichier JSON dans `agents/` :
-
-```json
-{
-  "nom": "traduction",
-  "titre": "Agent de traduction",
-  "description": "Traduit des textes… (le routeur lit cette description pour choisir)",
-  "instructions": "Tu es l'agent de traduction… (prompt système de l'agent)",
-  "effort": "high",
-  "cree_par": "victor"
-}
-```
-
-Tu peux les modifier à la main. Les agents créés automatiquement par le routeur portent `"cree_par": "routeur"` :
-relis-les de temps en temps pour ajuster leurs instructions.
-
-## Réglages (`.env`)
-
-| Variable | Défaut | Rôle |
-|---|---|---|
-| `ANTHROPIC_API_KEY` | | Clé API Claude (obligatoire) |
-| `SMA_MODELE` | `claude-opus-5-5` | Modèle utilisé par les agents |
-| `SMA_MAX_ESSAIS` | `5` | Essais de correction maximum |
-| `SMA_DOSSIER_DONNEES` | `./donnees` | Base de connaissances et historique |
-| `SMA_DOSSIER_AGENTS` | `./agents` | Définitions des agents spécialisés |
-| `SMA_FALLBACKS` | `1` | Si le modèle refuse une demande pour raison de sécurité, l'API la relance automatiquement sur un modèle de secours |
-| `SMA_SECRET_URL` | | Segment secret de l'URL en mode HTTP |
-
-## Structure du code
+## Organisation du dossier
 
 ```
-sma/
-  config.py          réglages
-  llm.py             accès à l'API Claude (réponses structurées, boucle d'outils, recherche web)
-  connaissances.py   base de connaissances SQLite avec recherche plein texte
-  registre.py        registre des agents spécialisés (agents/*.json)
-  agents_systeme.py  cerveau, routeur, recherche, spécialiste, vérificateur, archiviste
-  orchestrateur.py   enchaînement des agents et suivi des demandes
-  serveur_mcp.py     serveur MCP pour l'app Claude
-  cli.py             commande `sma`
-agents/              agents spécialisés (codage, rédaction, + ceux créés par le routeur)
-tests/               tests sans appel à l'API
+CLAUDE.md                 le cerveau : décrit tout le flux
+.claude/agents/           routeur, codage, redaction, verificateur, recherche-web, archiviste (+ agents créés)
+.claude/commands/         commande /demande
+.claude/settings.json     autorisations par défaut
+connaissances/            base de connaissances partagée
+livrables/                résultat de chaque demande
+historique/               journal de chaque demande
 ```
-
-Lancer les tests : `pip install -e ".[dev]"` puis `pytest`.
-
-## Coûts
-
-Chaque demande fait plusieurs appels à l'API : analyse, routage, production, vérification, archivage, et éventuellement
-recherche web et corrections. Le coût dépend surtout de la longueur des résultats et du nombre d'essais ;
-suis ta consommation dans la console Anthropic (https://console.anthropic.com) et fixe-y une limite de dépense. Pour réduire les coûts,
-tu peux baisser `SMA_MAX_ESSAIS` ou choisir un modèle moins cher dans `SMA_MODELE` (par exemple `claude-sonnet-5-5`).
