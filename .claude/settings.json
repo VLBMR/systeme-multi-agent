@@ -9,7 +9,27 @@
       "Edit(./donnees/livrables/**)",
       "Edit(./donnees/connaissances/**)",
       "Edit(./donnees/historique/**)",
-      "Edit(./.claude/agents/**)"
+      "Edit(./.claude/agents/**)",
+      "Skill"
     ]
+  },
+  "extraKnownMarketplaces": {
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
+    },
+    "anthropic-agent-skills": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/skills"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "document-skills@anthropic-agent-skills": true,
+    "skill-creator@claude-plugins-official": true,
+    "context7@claude-plugins-official": true
   }
 }
