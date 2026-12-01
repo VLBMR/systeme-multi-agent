@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1170" viewBox="0 0 1800 1170" font-family="Segoe UI, Arial, sans-serif">
+<title>Schéma du système multi-agent de Victor</title>
+<desc>Victor envoie une demande ; le cerveau (session principale Claude Code) enchaîne les étapes et lance chaque sous-agent ; les sous-agents ne s'appellent pas entre eux.</desc>
+<defs>
+<style>
+.tb{font-weight:700;fill:#1b1f24;text-anchor:middle;font-size:15px}
+.t{fill:#2b3036;text-anchor:middle;font-size:12.5px}
+.lab{fill:#3d4550;font-size:12.5px}
+.labg{fill:#1e7a3a;font-size:13px;font-weight:700}
+.labr{fill:#b3261e;font-size:12.5px;font-weight:700}
+.vic{fill:#fde7c8;stroke:#c77700;stroke-width:2}
+.cmd{fill:#fff4e0;stroke:#c77700;stroke-width:1.5}
+.brain{fill:#e8eefc;stroke:#2f5fd0;stroke-width:2.5}
+.chip{fill:#ffffff;stroke:#2f5fd0;stroke-width:1.5}
+.mini{fill:#eef3ff;stroke:#6b8fe0;stroke-width:1}
+.sys{fill:#dfe9ff;stroke:#2f5fd0;stroke-width:1.8}
+.prod{fill:#dff3e3;stroke:#1e7a3a;stroke-width:1.8}
+.fail{fill:#fde4e2;stroke:#b3261e;stroke-width:1.8}
+.store{fill:#f1f1f1;stroke:#6b6f75;stroke-width:1.5}
+.grp{fill:#fafafa;stroke:#8a8f96;stroke-width:1.5;stroke-dasharray:3 3}
+.a{fill:none;stroke:#2f5fd0;stroke-width:2}
+.ad{fill:none;stroke:#2f5fd0;stroke-width:2;stroke-dasharray:7 5}
+.ag{fill:none;stroke:#1e7a3a;stroke-width:2.2}
+.ar{fill:none;stroke:#b3261e;stroke-width:2.2;stroke-dasharray:7 5}
+.ak{fill:none;stroke:#555b63;stroke-width:1.8}
+.ao{fill:none;stroke:#c77700;stroke-width:2.2}
+</style>
+<marker id="m-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f5fd0"/></marker>
+<marker id="s-a" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2f5fd0"/></marker>
+<marker id="m-ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f5fd0"/></marker>
+<marker id="s-ad" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2f5fd0"/></marker>
+<marker id="m-ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1e7a3a"/></marker>
+<marker id="s-ag" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#1e7a3a"/></marker>
+<marker id="m-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker>
+<marker id="s-ar" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#b3261e"/></marker>
+<marker id="m-ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555b63"/></marker>
+<marker id="s-ak" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#555b63"/></marker>
+<marker id="m-ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c77700"/></marker>
+<marker id="s-ao" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#c77700"/></marker>
+</defs>
+<rect x="0" y="0" width="1800" height="1170" fill="#ffffff"/>
+<text x="30" y="40" font-size="24" font-weight="700" fill="#1b1f24">Le système multi-agent de Victor : comment une demande est traitée</text>
+<rect x="30" y="110" width="210" height="70" rx="10" class="vic"/>
+<text x="135.0" y="134" class="tb" font-size="17">Victor</text>
+<text x="135.0" y="156" class="t">abonnement Claude</text>
+<rect x="30" y="220" width="210" height="85" rx="10" class="cmd"/>
+<text x="135.0" y="244" class="tb" font-size="15">Commande /demande</text>
+<text x="135.0" y="266" class="t">« /demande &lt;ta demande&gt; »</text>
+<text x="135.0" y="284" class="t">ou demande directe</text>
+<polyline points="135,180 135,218" class="ao" marker-end="url(#m-ao)"/>
+<polyline points="240,262 288,262" class="ao" marker-end="url(#m-ao)"/>
+<rect x="270" y="100" width="1510" height="240" rx="14" class="brain"/>
+<text x="290" y="130" font-size="18" font-weight="700" fill="#1b3f99">CERVEAU : session principale Claude Code (abonnement Claude de Victor, aucune clé API)</text>
+<text x="290" y="154" font-size="13.5" fill="#1b3f99">Il pilote tout : il lance chaque sous-agent, reçoit sa réponse et passe à l’étape suivante. Les sous-agents ne s’appellent jamais entre eux.</text>
+<rect x="290" y="175" width="175" height="150" rx="10" class="chip"/>
+<text x="377.5" y="199" class="tb" font-size="15">1. Analyser</text>
+<text x="377.5" y="222" class="t">reformule la tâche</text>
+<text x="377.5" y="241" class="t">3 à 6 critères de réussite</text>
+<text x="377.5" y="260" class="t">identifiant de la demande</text>
+<text x="377.5" y="279" class="t">consulte INDEX.md</text>
+<text x="377.5" y="298" class="t">et cherche (Grep)</text>
+<rect x="490" y="175" width="180" height="150" rx="10" class="chip" stroke-dasharray="7 5"/>
+<text x="580.0" y="199" class="tb" font-size="15">2. Recherche web</text>
+<text x="580.0" y="222" class="t">seulement si la tâche</text>
+<text x="580.0" y="241" class="t">a besoin d’infos récentes</text>
+<text x="580.0" y="260" class="t">ou externes</text>
+<text x="580.0" y="279" class="t">(optionnel)</text>
+<rect x="695" y="175" width="190" height="150" rx="10" class="chip"/>
+<text x="790.0" y="199" class="tb" font-size="15">3. Router</text>
+<text x="790.0" y="222" class="t">demande au routeur</text>
+<text x="790.0" y="241" class="t">quel agent spécialisé</text>
+<text x="790.0" y="260" class="t">doit produire</text>
+<rect x="910" y="175" width="400" height="150" rx="10" class="chip"/>
+<text x="1110" y="198" class="tb">4. Produire puis vérifier</text>
+<text x="1110" y="218" class="t">boucle : essai 1 à 5 au maximum</text>
+<rect x="925" y="230" width="175" height="30" rx="6" class="mini"/><text x="1012.5" y="250" class="t">a. lance la production</text>
+<rect x="1120" y="230" width="175" height="30" rx="6" class="mini"/><text x="1207.5" y="250" class="t">b. lance le vérificateur</text>
+<polyline points="1100,245 1118,245" class="a" marker-end="url(#m-a)"/>
+<polyline points="1250,260 1250,283 960,283 960,262" class="ar" marker-end="url(#m-ar)"/>
+<text x="1105" y="304" class="labr" text-anchor="middle">REJETÉ : corrections → nouvel essai</text>
+<rect x="1380" y="175" width="170" height="150" rx="10" class="chip"/>
+<text x="1465.0" y="199" class="tb" font-size="15">5. Archiver</text>
+<text x="1465.0" y="222" class="t">une fois VALIDÉ,</text>
+<text x="1465.0" y="241" class="t">lance l’archiviste</text>
+<rect x="1575" y="175" width="185" height="150" rx="10" class="chip"/>
+<text x="1667.5" y="199" class="tb" font-size="15">6. Journal + réponse</text>
+<text x="1667.5" y="222" class="t">écrit le journal</text>
+<text x="1667.5" y="241" class="t">dans historique/</text>
+<text x="1667.5" y="260" class="t">puis répond à Victor</text>
+<polyline points="465,262 488,262" class="ad" marker-end="url(#m-ad)"/>
+<polyline points="670,262 693,262" class="ad" marker-end="url(#m-ad)"/>
+<polyline points="885,262 908,262" class="a" marker-end="url(#m-a)"/>
+<polyline points="1550,262 1573,262" class="a" marker-end="url(#m-a)"/>
+<polyline points="1310,262 1378,262" class="ag" marker-end="url(#m-ag)"/>
+<text x="1345" y="250" class="labg" text-anchor="middle">VALIDÉ</text>
+<polyline points="1667,175 1667,78 135,78 135,108" class="ao" marker-end="url(#m-ao)"/>
+<text x="900" y="70" class="lab" text-anchor="middle">6. Réponse à Victor : le résultat (ou son emplacement), l’agent utilisé, le nombre d’essais, les sources web</text>
+<polyline points="580,325 580,418" class="ad" marker-end="url(#m-ad)" marker-start="url(#s-ad)"/>
+<rect x="490" y="420" width="180" height="100" rx="10" class="sys" stroke-dasharray="7 5"/>
+<text x="580.0" y="444" class="tb" font-size="15">recherche-web</text>
+<text x="580.0" y="466" class="t">(optionnel)</text>
+<text x="580.0" y="484" class="t">WebSearch, WebFetch</text>
+<text x="580.0" y="502" class="t">synthèse sourcée</text>
+<polyline points="790,325 790,418" class="a" marker-end="url(#m-a)" marker-start="url(#s-a)"/>
+<rect x="695" y="420" width="190" height="110" rx="10" class="sys"/>
+<text x="790.0" y="444" class="tb" font-size="15">routeur</text>
+<text x="790.0" y="466" class="t">lit .claude/agents/</text>
+<text x="790.0" y="484" class="t">choisit l’agent</text>
+<text x="790.0" y="502" class="t">répond AGENT, CRÉÉ,</text>
+<text x="790.0" y="520" class="t">RAISON</text>
+<polyline points="740,530 740,578" class="ad" marker-end="url(#m-ad)"/>
+<text x="750" y="550" class="lab" text-anchor="start">crée si aucun</text>
+<text x="750" y="566" class="lab" text-anchor="start">agent adapté</text>
+<rect x="695" y="580" width="190" height="100" rx="10" class="prod" stroke-dasharray="7 5"/>
+<text x="790.0" y="604" class="tb" font-size="15">Nouvel agent créé</text>
+<text x="790.0" y="626" class="t">.claude/agents/&lt;nom&gt;.md</text>
+<text x="790.0" y="644" class="t">ex. : schemas</text>
+<text x="790.0" y="662" class="t">→ rejoint la production</text>
+<polyline points="885,610 908,610" class="ad" marker-end="url(#m-ad)"/>
+<polyline points="1005,325 1005,418" class="a" marker-end="url(#m-a)" marker-start="url(#s-a)"/>
+<rect x="910" y="420" width="190" height="220" rx="10" class="prod"/>
+<text x="1005.0" y="444" class="tb" font-size="15">Agent de production</text>
+<text x="1005.0" y="470" class="t">choisi par le routeur</text>
+<text x="1005.0" y="492" class="t">• codage</text>
+<text x="1005.0" y="514" class="t">• redaction</text>
+<text x="1005.0" y="536" class="t">• agents créés</text>
+<text x="1005.0" y="558" class="t">lit la base (Grep)</text>
+<text x="1005.0" y="580" class="t">écrit le livrable</text>
+<polyline points="1205,325 1205,418" class="a" marker-end="url(#m-a)" marker-start="url(#s-a)"/>
+<rect x="1120" y="420" width="190" height="220" rx="10" class="sys"/>
+<text x="1215.0" y="444" class="tb" font-size="15">vérificateur</text>
+<text x="1215.0" y="470" class="t">contrôle les critères</text>
+<text x="1215.0" y="492" class="t">ne modifie jamais</text>
+<text x="1215.0" y="514" class="t">le livrable</text>
+<text x="1215.0" y="536" class="t">VERDICT : VALIDÉ</text>
+<text x="1215.0" y="558" class="t">ou REJETÉ</text>
+<text x="1215.0" y="580" class="t">+ note et corrections</text>
+<polyline points="1465,325 1465,418" class="a" marker-end="url(#m-a)" marker-start="url(#s-a)"/>
+<rect x="1380" y="420" width="170" height="150" rx="10" class="sys"/>
+<text x="1465.0" y="444" class="tb" font-size="15">archiviste</text>
+<text x="1465.0" y="466" class="t">copie le livrable</text>
+<text x="1465.0" y="484" class="t">dans productions/</text>
+<text x="1465.0" y="502" class="t">+ FICHE.md</text>
+<text x="1465.0" y="520" class="t">+ ligne dans INDEX.md</text>
+<rect x="960" y="670" width="300" height="60" rx="10" class="store"/>
+<text x="1110.0" y="694" class="tb" font-size="15">livrables/&lt;id&gt;/</text>
+<text x="1110.0" y="716" class="t">le livrable de chaque essai</text>
+<polyline points="1005,640 1005,668" class="ak" marker-end="url(#m-ak)"/>
+<text x="994" y="660" class="lab" text-anchor="end">écrit</text>
+<polyline points="1205,668 1205,642" class="ak" marker-end="url(#m-ak)"/>
+<text x="1216" y="660" class="lab" text-anchor="start">lit</text>
+<polyline points="1290,640 1290,758" class="ar" marker-end="url(#m-ar)"/>
+<text x="1298" y="690" class="labr" text-anchor="start">REJETÉ</text>
+<text x="1298" y="706" class="labr" text-anchor="start">au 5ᵉ essai</text>
+<rect x="910" y="760" width="400" height="75" rx="10" class="fail"/>
+<text x="1110.0" y="784" class="tb" font-size="15">Après 5 rejets : arrêt</text>
+<text x="1110.0" y="806" class="t">dernière version présentée à Victor comme NON validée,</text>
+<text x="1110.0" y="824" class="t">avec les problèmes restants ; pas d’archivage</text>
+<rect x="270" y="860" width="1295" height="180" rx="12" class="grp"/>
+<text x="1135" y="884" font-size="16" font-weight="700" fill="#1b1f24" text-anchor="middle">connaissances/ : base de connaissances partagée</text>
+<rect x="290" y="898" width="180" height="128" rx="10" class="store"/>
+<text x="380.0" y="922" class="tb" font-size="15">INDEX.md</text>
+<text x="380.0" y="944" class="t">point d’entrée</text>
+<text x="380.0" y="962" class="t">lu par le cerveau</text>
+<text x="380.0" y="980" class="t">et les agents</text>
+<text x="380.0" y="998" class="t">mis à jour par</text>
+<text x="380.0" y="1016" class="t">recherche-web, archiviste</text>
+<rect x="490" y="898" width="180" height="128" rx="10" class="store"/>
+<text x="580.0" y="922" class="tb" font-size="15">recherches/</text>
+<text x="580.0" y="944" class="t">synthèses web sourcées</text>
+<text x="580.0" y="962" class="t">écrit par</text>
+<text x="580.0" y="980" class="t">recherche-web</text>
+<rect x="695" y="898" width="190" height="128" rx="10" class="store"/>
+<text x="790.0" y="922" class="tb" font-size="15">sources/</text>
+<text x="790.0" y="944" class="t">documents de Victor</text>
+<text x="790.0" y="962" class="t">ajoutés par Victor</text>
+<text x="790.0" y="980" class="t">ou par le cerveau</text>
+<text x="790.0" y="998" class="t">à sa demande</text>
+<rect x="1380" y="898" width="170" height="128" rx="10" class="store"/>
+<text x="1465.0" y="922" class="tb" font-size="15">productions/</text>
+<text x="1465.0" y="944" class="t">résultats validés</text>
+<text x="1465.0" y="962" class="t">+ FICHE.md</text>
+<text x="1465.0" y="980" class="t">écrit par</text>
+<text x="1465.0" y="998" class="t">archiviste</text>
+<text x="1135" y="925" class="lab" text-anchor="middle">Simples fichiers Markdown.</text>
+<text x="1135" y="945" class="lab" text-anchor="middle">Tous les agents peuvent y chercher (Grep)</text>
+<text x="1135" y="965" class="lab" text-anchor="middle">les documents utiles à leur tâche.</text>
+<text x="1135" y="985" class="lab" text-anchor="middle">sources/ n’est jamais modifié</text>
+<text x="1135" y="1005" class="lab" text-anchor="middle">sans l’accord de Victor.</text>
+<polyline points="377,325 377,896" class="ak" marker-end="url(#m-ak)"/>
+<text x="385" y="600" class="lab" text-anchor="start">consulte</text>
+<text x="385" y="616" class="lab" text-anchor="start">INDEX.md</text>
+<text x="385" y="632" class="lab" text-anchor="start">+ Grep</text>
+<polyline points="580,520 580,896" class="ak" marker-end="url(#m-ak)"/>
+<text x="588" y="700" class="lab" text-anchor="start">écrit la</text>
+<text x="588" y="716" class="lab" text-anchor="start">synthèse</text>
+<polyline points="1465,570 1465,896" class="ak" marker-end="url(#m-ak)"/>
+<text x="1473" y="720" class="lab" text-anchor="start">écrit</text>
+<text x="1473" y="736" class="lab" text-anchor="start">fiche + copie</text>
+<rect x="1590" y="898" width="170" height="90" rx="10" class="store"/>
+<text x="1675.0" y="922" class="tb" font-size="15">historique/&lt;id&gt;.md</text>
+<text x="1675.0" y="944" class="t">journal de la demande</text>
+<text x="1675.0" y="962" class="t">écrit par le cerveau</text>
+<polyline points="1667,325 1667,896" class="ak" marker-end="url(#m-ak)"/>
+<text x="1675" y="600" class="lab" text-anchor="start">écrit le</text>
+<text x="1675" y="616" class="lab" text-anchor="start">journal</text>
+<text x="30" y="1065" font-size="15" font-weight="700" fill="#1b1f24">Légende</text>
+<rect x="30" y="1079" width="34" height="22" rx="5" class="brain"/>
+<text x="72" y="1095" class="lab" text-anchor="start">Cerveau et ses étapes</text>
+<rect x="245" y="1079" width="34" height="22" rx="5" class="sys"/>
+<text x="287" y="1095" class="lab" text-anchor="start">Sous-agent du système</text>
+<rect x="460" y="1079" width="34" height="22" rx="5" class="prod"/>
+<text x="502" y="1095" class="lab" text-anchor="start">Agent de production</text>
+<rect x="675" y="1079" width="34" height="22" rx="5" class="store"/>
+<text x="717" y="1095" class="lab" text-anchor="start">Dossier ou fichier</text>
+<rect x="890" y="1079" width="34" height="22" rx="5" class="fail"/>
+<text x="932" y="1095" class="lab" text-anchor="start">Issue après 5 rejets</text>
+<polyline points="30,1131 80,1131" class="a" marker-end="url(#m-a)" marker-start="url(#s-a)"/>
+<text x="90" y="1136" class="lab" text-anchor="start">le cerveau lance le sous-agent et reçoit sa réponse</text>
+<polyline points="450,1131 500,1131" class="ad" marker-end="url(#m-ad)"/>
+<text x="510" y="1136" class="lab" text-anchor="start">optionnel ou conditionnel</text>
+<polyline points="730,1131 780,1131" class="ak" marker-end="url(#m-ak)"/>
+<text x="790" y="1136" class="lab" text-anchor="start">lecture / écriture de fichiers</text>
+<polyline points="1020,1131 1070,1131" class="ag" marker-end="url(#m-ag)"/>
+<text x="1080" y="1136" class="lab" text-anchor="start">validé</text>
+<polyline points="1160,1131 1210,1131" class="ar" marker-end="url(#m-ar)"/>
+<text x="1220" y="1136" class="lab" text-anchor="start">rejet</text>
+<polyline points="1290,1131 1340,1131" class="ao" marker-end="url(#m-ao)"/>
+<text x="1350" y="1136" class="lab" text-anchor="start">échanges avec Victor</text>
+</svg>
