@@ -1,0 +1,3 @@
+[console_scripts]
+sma = sma.cli:main
+sma-mcp = sma.serveur_mcp:main
