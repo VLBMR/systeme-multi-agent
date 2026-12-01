@@ -38,19 +38,36 @@ le résultat validé dans une base de connaissances que tous les agents peuvent 
 | **Recherche web** | `.claude/agents/recherche-web.md` | Cherche sur Internet si nécessaire et enregistre une synthèse avec ses sources. |
 | **Archiviste** | `.claude/agents/archiviste.md` | Range chaque résultat validé dans la base, avec une fiche, et met à jour l'index. |
 
-**Base de connaissances** (`connaissances/`) : de simples fichiers Markdown que tous les agents peuvent consulter.
+**Base de connaissances** (`donnees/connaissances/`) : de simples fichiers Markdown que tous les agents peuvent consulter.
 - `sources/` : **tes** documents (consignes, infos sur ton activité, modèles, code à réutiliser…) ;
 - `recherches/` : les recherches web des agents ;
 - `productions/` : les résultats validés ;
 - `INDEX.md` : la liste de tout ce qu'elle contient.
 
-Chaque demande laisse aussi son résultat dans `livrables/` et un journal dans `historique/`.
+Chaque demande laisse aussi son résultat dans `donnees/livrables/` et un journal dans `donnees/historique/`.
+
+## Deux dépôts : le système en public, tes données en privé
+
+| Dépôt | Visibilité | Contenu |
+|---|---|---|
+| `VLBMR/systeme-multi-agent` | public | Le système : `CLAUDE.md`, agents, commandes, README |
+| `VLBMR/systeme-multi-agent-donnees` | **privé** | Tes demandes, les livrables, l'historique et la base de connaissances |
+
+Le dépôt privé est cloné dans le dossier `donnees/`, que le dépôt public ignore. À la fin de chaque demande, l'**archiviste** :
+- committe et pousse les données dans le dépôt privé (même si le résultat n'a pas été validé) ;
+- committe et pousse dans le dépôt public les nouveaux agents ou fonctionnalités du système, s'il y en a.
 
 ## Installation
 
-1. Récupère le dossier : télécharge l'archive et décompresse-la (par exemple dans `Documents\systeme-multi-agent`),
-   ou clone le dépôt GitHub une fois qu'il est créé.
-2. Il te faut un abonnement Claude **Pro ou Max**, qui inclut Claude Code.
+Il te faut un abonnement Claude **Pro ou Max** (qui inclut Claude Code) et **Git** (sous Windows : https://git-scm.com/download/win).
+
+```bash
+git clone https://github.com/VLBMR/systeme-multi-agent.git
+cd systeme-multi-agent
+git clone https://github.com/VLBMR/systeme-multi-agent-donnees.git donnees
+```
+
+Si tu oublies la deuxième commande, le cerveau clone le dépôt privé tout seul au début de la première demande.
 
 ## Utilisation
 
@@ -68,7 +85,8 @@ Chaque demande laisse aussi son résultat dans `livrables/` et un journal dans `
    à toute demande de production.
 
 Claude te demandera parfois l'autorisation de lancer une commande, par exemple pour tester du code. Les lectures, les recherches web
-et l'écriture dans `livrables/`, `connaissances/` et `historique/` sont déjà autorisées dans `.claude/settings.json`.
+et l'écriture dans `donnees/` sont déjà autorisées dans `.claude/settings.json`. Claude te demandera l'autorisation avant les commandes git
+(commit et push) : tu peux choisir de les autoriser pour toute la session.
 
 ### Dans un terminal
 
@@ -77,16 +95,17 @@ connecte-toi avec ton compte Claude (pas de clé API), puis écris ta demande.
 
 ### Depuis le web ou ton téléphone
 
-Une fois le dossier sur GitHub, tu peux aussi ouvrir le dépôt dans Claude Code sur le web (claude.ai/code) ou dans l'application
-mobile, et y faire tes demandes de la même façon.
+Tu peux aussi ouvrir le dépôt `systeme-multi-agent` dans Claude Code sur le web (claude.ai/code) ou dans l'application mobile.
+Ajoute alors **aussi** le dépôt `systeme-multi-agent-donnees` à la session (ou au projet), sinon le cerveau ne pourra pas lire ni
+enregistrer tes données.
 
 > **À savoir** : une conversation « classique » de l'app Claude (onglet Chat) ne peut pas faire tourner ce système, parce qu'elle
 > ne lance pas de sous-agents et n'écrit pas dans tes dossiers. Il faut passer par l'onglet **Code** de la même application.
 
 ## Ajouter tes documents à la base
 
-- Dépose tes fichiers dans `connaissances/sources/` (Markdown de préférence ; PDF, .txt et code fonctionnent aussi), puis ajoute une ligne
-  dans `connaissances/INDEX.md`. Le modèle d'en-tête est dans `connaissances/README.md`.
+- Dépose tes fichiers dans `donnees/connaissances/sources/` (Markdown de préférence ; PDF, .txt et code fonctionnent aussi), puis ajoute une ligne
+  dans `donnees/connaissances/INDEX.md`, et pousse le dépôt privé. Le modèle d'en-tête est dans `donnees/connaissances/README.md`.
 - Ou demande simplement au système : « Ajoute ce document à ma base : … ».
 
 ## Agents créés par le routeur
@@ -110,7 +129,8 @@ CLAUDE.md                 le cerveau : décrit tout le flux
 .claude/agents/           routeur, codage, redaction, verificateur, recherche-web, archiviste (+ agents créés)
 .claude/commands/         commande /demande
 .claude/settings.json     autorisations par défaut
-connaissances/            base de connaissances partagée
-livrables/                résultat de chaque demande
-historique/               journal de chaque demande
+donnees/                  dépôt PRIVÉ systeme-multi-agent-donnees
+  connaissances/          base de connaissances partagée
+  livrables/              résultat de chaque demande
+  historique/             journal de chaque demande
 ```

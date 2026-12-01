@@ -6,9 +6,9 @@
       "Grep",
       "WebSearch",
       "WebFetch",
-      "Edit(./livrables/**)",
-      "Edit(./connaissances/**)",
-      "Edit(./historique/**)",
+      "Edit(./donnees/livrables/**)",
+      "Edit(./donnees/connaissances/**)",
+      "Edit(./donnees/historique/**)",
       "Edit(./.claude/agents/**)"
     ]
   }
