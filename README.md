@@ -33,7 +33,8 @@ le résultat validé dans une base de connaissances que tous les agents peuvent 
 | **Cerveau** | `CLAUDE.md` | La session principale. Comprend ta demande, la reformule en tâche précise avec des critères de réussite, puis enchaîne les autres agents. |
 | **Routeur** | `.claude/agents/routeur.md` | Subordonné au cerveau. Choisit l'agent spécialisé. S'il n'en existe aucun pour ce domaine, il **en crée un nouveau**, qui sera réutilisé ensuite. |
 | **Codage** | `.claude/agents/codage.md` | Agent de production pour le code. Il le teste quand c'est possible. |
-| **Rédaction** | `.claude/agents/redaction.md` | Agent de production pour les textes. |
+| **Rédaction** | `.claude/agents/redaction.md` | Agent de production pour les textes, et les fichiers Word, PDF, PowerPoint ou Excel. |
+| **Schémas** | `.claude/agents/schemas.md` | Agent de production pour les schémas et diagrammes (créé par le routeur). |
 | **Vérificateur** | `.claude/agents/verificateur.md` | Valide ou rejette chaque livrable avec des corrections précises. **5 essais maximum.** |
 | **Recherche web** | `.claude/agents/recherche-web.md` | Cherche sur Internet si nécessaire et enregistre une synthèse avec ses sources. |
 | **Archiviste** | `.claude/agents/archiviste.md` | Range chaque résultat validé dans la base, avec une fiche, et met à jour l'index. |
@@ -115,6 +116,29 @@ Claude Code ne le charge comme sous-agent à part entière qu'à la session suiv
 instructions via un agent généraliste. Relis de temps en temps ces nouveaux agents (ils portent la mention « Créé par le routeur »)
 pour ajuster leurs instructions. Tu peux aussi en écrire toi-même sur le même modèle.
 
+## Compétences et plugins
+
+Les agents s'appuient sur des **compétences** (skills) qu'ils chargent seulement quand ils en ont besoin :
+
+- dans `.claude/skills/`, quatre méthodes reprises et adaptées de [obra/superpowers](https://github.com/obra/superpowers) (licence MIT) : débogage méthodique, tests d'abord, vérification avant de dire « fini », rédaction de plans ;
+- dans l'agent `codage`, quatre principes inspirés des consignes d'Andrej Karpathy (réfléchir avant de coder, simplicité, modifications chirurgicales, résultat vérifiable) ;
+- trois plugins déclarés dans `.claude/settings.json` : `document-skills` (Word, PDF, PowerPoint, Excel, d'[anthropics/skills](https://github.com/anthropics/skills)), `skill-creator` et `context7` (documentation à jour des bibliothèques), du catalogue officiel d'Anthropic.
+
+À la première ouverture du dossier, Claude Code te demande de **faire confiance au dossier**, puis d'installer ces plugins : accepte.
+Si ce n'est pas proposé, tape dans Claude Code :
+
+```
+/plugin marketplace add anthropics/skills
+/plugin install document-skills@anthropic-agent-skills
+/plugin install skill-creator@claude-plugins-official
+/plugin install context7@claude-plugins-official
+```
+
+Les fichiers Word, PDF, PowerPoint et Excel ont besoin de **Python** sur ton ordinateur (sous Windows : https://www.python.org/downloads/, coche « Add python.exe to PATH »).
+Les plugins ne s'installent pas dans les sessions Claude Code sur le web : là, les agents travaillent sans eux.
+
+Détails, origines et licences : `.claude/skills/README.md`.
+
 ## Limites d'utilisation
 
 Le système utilise ton quota d'abonnement. Une demande mobilise plusieurs agents (routeur, production, vérification, archivage,
@@ -126,9 +150,10 @@ d'atteindre la limite plus vite ; l'offre Max donne plus de marge. Pour économi
 
 ```
 CLAUDE.md                 le cerveau : décrit tout le flux
-.claude/agents/           routeur, codage, redaction, verificateur, recherche-web, archiviste (+ agents créés)
+.claude/agents/           routeur, codage, redaction, schemas, verificateur, recherche-web, archiviste (+ agents créés)
+.claude/skills/           compétences partagées par les agents
 .claude/commands/         commande /demande
-.claude/settings.json     autorisations par défaut
+.claude/settings.json     autorisations par défaut et plugins
 donnees/                  dépôt PRIVÉ systeme-multi-agent-donnees
   connaissances/          base de connaissances partagée
   livrables/              résultat de chaque demande

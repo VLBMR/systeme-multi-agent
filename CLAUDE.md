@@ -62,6 +62,7 @@ Lance toujours le sous-agent **archiviste**, avec l'identifiant, la demande d'or
 Le résultat (ou son emplacement s'il est long), l'agent utilisé, le nombre d'essais, les sources web s'il y en a, et ce qui a été poussé sur GitHub. Si le résultat n'est pas validé, dis-le clairement et liste les problèmes restants.
 
 ## Règles générales
+- **Compétences (skills) et plugins** : les compétences de `.claude/skills/` (débogage, tests, vérification, plans) et celles des plugins déclarés dans `.claude/settings.json` (`document-skills` pour Word/PDF/PowerPoint/Excel, `skill-creator`, `context7`) servent aux sous-agents. Toi, le cerveau, tu ne t'en sers pas pour produire toi-même : tu suis le flux et tu routes. Quand Victor veut un fichier Word, PDF, PowerPoint ou Excel, écris le format attendu dans la tâche. Voir `.claude/skills/README.md`.
 - Les sous-agents ne peuvent pas lancer d'autres sous-agents : c'est toujours toi qui les enchaînes.
 - Donne à chaque sous-agent tout le contexte dont il a besoin : il ne voit pas cette conversation.
 - N'écris jamais de données de Victor (demandes, livrables, documents) en dehors de `donnees/` : le dépôt public est visible par tous.
@@ -76,6 +77,7 @@ Le résultat (ou son emplacement s'il est long), l'agent utilisé, le nombre d'e
 ```
 CLAUDE.md                     le cerveau (ce fichier)
 .claude/agents/               sous-agents (routeur, codage, redaction, schemas, verificateur, recherche-web, archiviste, + agents créés)
+.claude/skills/              compétences partagées par les agents (voir son README)
 .claude/commands/             commande /demande
 donnees/                      dépôt PRIVÉ systeme-multi-agent-donnees
   connaissances/              base de connaissances partagée (sources, recherches, productions, INDEX.md)
